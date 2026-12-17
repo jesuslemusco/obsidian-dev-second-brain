@@ -43,10 +43,10 @@ properties:
     displayName: Depends on
   note.epic:
     displayName: {{PARENT_LABEL}}
-  note.subproject:
-    displayName: Subproject
   note.branch:
     displayName: Branch
+  note.repo:
+    displayName: Repo
   file.mtime:
     displayName: Updated
 views:
@@ -67,6 +67,7 @@ views:
       - sprint
       - formula.topics
       - branch
+      - repo
       - depends_on
       - file.mtime
   - type: table
@@ -83,6 +84,7 @@ views:
       - next
       - formula.topics
       - branch
+      - repo
       - depends_on
       - carried_from
   - type: table
@@ -102,23 +104,7 @@ views:
       - status
       - next
       - branch
-  - type: table
-    name: By subproject
-    filters:
-      or:
-        - status == "in-progress"
-        - status == "in-review"
-        - status == "planned"
-    groupBy:
-      property: subproject
-      direction: ASC
-    order:
-      - subproject
-      - formula.task
-      - title
-      - status
-      - next
-      - branch
+      - repo
   - type: table
     name: Needs a status
     filters:
@@ -147,5 +133,6 @@ views:
       - formula.topics
       - epic
       - branch
+      - repo
       - depends_on
       - file.mtime

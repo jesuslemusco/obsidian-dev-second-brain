@@ -50,6 +50,8 @@ The notes of this build are the status notes newer than the newest
 1. Find the repo and the branch as `## Branch check (start, update, recall)` in
    `skills/story-tracker/SKILL.md` says. `<path>` is what `second-brain repo <project> <repo>`
    prints.
+   - `<repo>` is the `repo:` line `second-brain branch <project> <ID>` prints, with no `--path`:
+     the story's `repo` when it names one.
    - The branch is the story's `branch`, from `second-brain task head <ID>`.
    - No branch yet: name it by `branch_pattern`, then record it with
      `second-brain task set <ID> branch=<branch>`. Item 2 cuts it from `<from>`, as
@@ -83,8 +85,7 @@ The project's git flow says where a story's branch is cut, `<from>`, and where a
 merges, `<target>`. It is the project's own rules: read them, never guess them.
 
 1. Read `## Rules` in `<project path>/claude/README.md`, with `second-brain outline` and a ranged
-   read. When `task head` names a subproject, read the `## Rules` of its note too, at the path
-   `second-brain subproject <project> <subproject>` names.
+   read.
 2. Take the rules that say where a story's branch is cut and where it merges, as written. Each
    names a branch, such as `main`, or a pattern, such as `release/<version>`.
    - A rule for a story that needs another story's code, such as one cut from that story's
@@ -112,9 +113,7 @@ merges, `<target>`. It is the project's own rules: read them, never guess them.
 The baseline tells a break already on the branch from one the story makes.
 
 1. Skip it when the build resumes.
-2. The base branch is the `base_branch` that `second-brain subproject <project> <subproject>`
-   prints when `task head` names a subproject. Else it is the one
-   `second-brain profile <project> --keys` prints.
+2. The base branch is the `base_branch` that `second-brain profile <project> --keys` prints.
    - `<base ref>` is `origin/<base_branch>` when
      `git -C "<worktree>" rev-parse --verify --quiet "refs/remotes/origin/<base_branch>"` prints
      a hash, else `<base_branch>`.

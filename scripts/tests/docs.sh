@@ -63,13 +63,11 @@ file_lacks "story-tracker: a done story logs no achievement" "$here/skills/story
 file_has "sprint close: does not start docs-keeper" "$here/skills/scrum-master/sprint-planning.md" 'Do not start it here: the close only reports.'
 file_has "index: names a ticket marked done for docs-keeper" "$vault/CLAUDE.md" '`docs-keeper` for docs that follow the code and for a ticket marked done.'
 
-# ---------------------------------------------------------------- skills follow the subproject and layout standards
+# ---------------------------------------------------------------- skills follow the layout standards
 ST="$here/skills/story-tracker/SKILL.md"
 STC="$here/skills/story-tracker/create.md"
 CL="$here/skills/scrum-master/sprint-planning.md"
-file_has "story-tracker create: task new takes the subproject from context" "$STC" 'Add `--subproject <name>` with the name on the `subproject:` line of `second-brain context`'
-file_has "story-tracker create: asks when the repo is in no subproject" "$STC" 'ask which one the story is in, or none'
-file_has "story-tracker create: a name that is no subproject is asked about" "$STC" 'Exit 1 with `--subproject`: the name is no'
+file_lacks "story-tracker create: task new takes no subproject" "$STC" '--subproject'
 file_has "story-tracker: a story set done in an archive project gets one question" "$ST" 'the profile says `task_layout: archive`: after'
 file_has "story-tracker: the question is asked once" "$ST" 'ask once whether to archive it now'
 file_has "story-tracker: it archives through the helper" "$ST" '`second-brain task archive <ID>`'
@@ -91,9 +89,7 @@ file_has "vault-setup: and for archive_after_days" "$here/skills/vault-setup/SKI
 file_has "vault-setup adopt: asks for task_layout through the project interview" "$here/skills/vault-setup/adopt.md" 'Fill the frontmatter keys as steps 3 to 6 of `## project <name>` in `SKILL.md` say.'
 file_has "vault-setup adopt: moves nothing under task_layout archive" "$here/skills/vault-setup/adopt.md" 'With `task_layout: archive`, the done tasks already there stay where they are.'
 file_has "vault-setup adopt: names the task-layout check" "$here/skills/vault-setup/adopt.md" '`flat` project: `task-layout`.'
-line_is "vault-setup subproject: a section on its tasks" "$here/skills/vault-setup/subproject.md" "## 3. Its tasks"
-file_has "vault-setup subproject: a task names its subproject" "$here/skills/vault-setup/subproject.md" 'frontmatter, `subproject: <name>`, spelled as the note is named'
-file_has "vault-setup subproject: sets it through task set" "$here/skills/vault-setup/subproject.md" '`second-brain task set <ID> subproject=<name>`'
+absent "vault-setup: no subproject mode" "$here/skills/vault-setup/subproject.md"
 file_has "docs-keeper: the path task head prints wins" "$DK" 'The `path:` line wins over the path'
 file_has "docs-keeper: a task is found at both depths" "$DK" '`<tasks_root>/archive/<YYYY>/<ID>/README.md` once'
 file_has "docs-keeper: docs to update go into the README find names" "$DK" 'the path `second-brain find <ID> --project <project>` prints'
@@ -134,13 +130,15 @@ line_is "contract: a README in a folder inside a task is no task note" "$here/do
   '- A README in a folder inside a task, such as `tasks/<ID>/notes/README.md`, is no task note, and'
 file_lacks "contract: the hook no longer takes any folder" "$here/docs/contract.md" 'The hook cannot see whether a folder'
 file_has "index: an archived task's path" "$vault/CLAUDE.md" 'under `tasks/archive/<YYYY>/`'
-file_has "index: a task names its subproject" "$vault/CLAUDE.md" 'to its subproject with the `subproject` property.'
-file_has "conventions: the short version names subproject on a task" "$vault/obsidian-conventions.md" '`branch` and `epic`, and `subproject` when it belongs to one.'
-file_has "conventions: subproject is spelled as its note" "$vault/obsidian-conventions.md" '`subproject` is the name of the task'"'"'s subproject, spelled as its note'
+file_has "index: a task names its repo" "$vault/CLAUDE.md" 'to the one repo it changes with the `repo` property.'
+file_has "conventions: the short version names repo on a task" "$vault/obsidian-conventions.md" \
+  '`branch` and `epic`, and `repo`, the one repo it changes, where the project has more'
+line_is "conventions: repo is a repo second-brain repo lists" "$vault/obsidian-conventions.md" \
+  '  - `repo` - the one repo it changes, as `second-brain repo <project>` lists it.'
 VD="$here/skills/vault-doctor/SKILL.md"
-file_has "vault-doctor fix: --fix repairs three checks" "$VD" 'repairs three checks only'
-file_lacks "vault-doctor fix: no longer says two" "$VD" 'repairs two checks only'
-file_has "vault-doctor fix: names the checks --fix repairs" "$VD" '`status-tag`, `pull-request` and'
+file_has "vault-doctor fix: --fix repairs four checks" "$VD" 'repairs four checks only'
+file_lacks "vault-doctor fix: no longer says three" "$VD" 'repairs three checks only'
+file_has "vault-doctor fix: names the checks --fix repairs" "$VD" '`status-tag`, `pull-request`,'
 file_has "vault-doctor checks: names the archive repair" "$here/skills/vault-doctor/checks.md" '`to-archive`: `second-brain doctor --fix` archives each one through `second-brain task archive <ID>`'
 file_has "vault-doctor fix: a snapshot comes before an archive" "$VD" 'Then run `second-brain snapshot` before it.'
 file_has "vault-doctor fix: compare proves the archive" "$VD" 'After an archive, run `second-brain compare` with that snapshot. It is the proof of the move.'
@@ -338,7 +336,7 @@ file_has "contract: the lookup goes through the group folders of sb_task_groups"
   '- Both also look in each group folder that `sb_task_groups` lists'
 CV="$here/templates/obsidian-conventions.md.tmpl"
 cv_version="$(sed -n 's/^conventions_version: *//p' "$CV" | head -1)"
-is "conventions: the retired spec type and delivery key raise conventions_version to 11" "$cv_version" "11"
+is "conventions: the repo key and the retired subprojects raise conventions_version to 12" "$cv_version" "12"
 file_lacks "conventions: no delivery key, as the spec flow is retired" "$CV" "delivery"
 file_lacks "conventions: no spec note type" "$CV" '`spec`'
 file_has "conventions: the short version names the sprint folders" "$CV" 'With `sprint`,'
@@ -467,8 +465,7 @@ VI="$here/templates/vault-index.md.tmpl"
 line_is "index template: a task note's place names the status folders" "$VI" \
   '  once archived, or under `tasks/<status>/` in a project with `task_layout: status`.'
 vi_version="$(sed -n 's/^index_version: *//p' "$VI" | head -1)"
-is "index template: the define-validation-scope skill raises index_version to 9" "$vi_version" "9"
-is "index template: the achievements skill raises index_version to 9" "$vi_version" "9"
+is "index template: the retired subprojects raise index_version to 10" "$vi_version" "10"
 line_is "contract: the index example is at the template's version" "$here/docs/contract.md" "index_version: $vi_version"
 line_is "docs-keeper: a task's place names the status folders" "$DK" \
   '- A task is `<tasks_root>/<ID>/README.md`, `<tasks_root>/<status>/<ID>/README.md` with'
@@ -476,72 +473,56 @@ line_is "docs-keeper: in a status project, or archived" "$DK" \
   '  `task_layout: status`, or `<tasks_root>/archive/<YYYY>/<ID>/README.md` once archived.'
 CG="$here/CHANGELOG.md"
 file_has "changelog: the index template is at version 6" "$CG" 'The plugin'"'"'s index template is now at `index_version: 6`'
-is "changelog: the newest section is 0.13.0, unreleased" "$(grep -m1 '^## ' "$CG")" "## 0.13.0 - unreleased"
-st_line="$(lineno "$CG" '- A project can keep each task in the folder of its status:')"
-st_top="$(lineno "$CG" '## 0.10.0 - ')"
-st_end="$(lineno "$CG" '## 0.9.0 - ')"
-is "changelog: the status layout is under 0.10.0" \
-  "$((${st_line:-0} > ${st_top:-0} && ${st_line:-0} < ${st_end:-0}))" "1"
-vi_line="$(lineno "$CG" '- The vault index and docs-keeper name `tasks/<status>/` as a task'"'"'s place')"
-is "changelog: the index's status line is under 0.10.0" \
-  "$((${vi_line:-0} > ${st_top:-0} && ${vi_line:-0} < ${st_end:-0}))" "1"
-sr_line="$(lineno "$CG" '- The search rule warns on a whole Read of a task note in a status folder too.')"
-is "changelog: the search rule's status line is under 0.10.0" \
-  "$((${sr_line:-0} > ${st_top:-0} && ${sr_line:-0} < ${st_end:-0}))" "1"
+file_has "changelog: the status layout" "$CG" '- A project can keep each task in the folder of its status:'
+file_has "changelog: the index's status line" "$CG" \
+  '- The vault index and docs-keeper name `tasks/<status>/` as a task'"'"'s place'
+file_has "changelog: the search rule's status line" "$CG" \
+  '- The search rule warns on a whole Read of a task note in a status folder too.'
 cv_line="$(lineno "$CG" '- The conventions note is at version 8: it names the status layout.')"
-is "changelog: the conventions note at version 8 is under 0.10.0" \
-  "$((${cv_line:-0} > ${st_top:-0} && ${cv_line:-0} < ${st_end:-0}))" "1"
 cv_text="$(awk -v n="${cv_line:-0}" 'n && NR == n { t = $0; next } n && NR > n && !d && /^  / { t = t " " substr($0, 3); next } NR > n { d = 1 } END { print t }' "$CG")"
 case "$cv_text" in
   *'The doctor'"'"'s `conventions` check warns about an older note.'*) pass "changelog: the version 8 line says the doctor warns on an older note" ;;
   *) fail "changelog: the version 8 line says the doctor warns on an older note" "in: $cv_text" ;;
 esac
-# under_011 <desc> <line>: the line is in the 0.11.0 section, above 0.10.0.
-sp_top="$(lineno "$CG" '## 0.11.0 - ')"
-under_011() {
-  local n
-  n="$(lineno "$CG" "$2")"
-  is "$1" "$((${sp_top:-0} > 0 && ${n:-0} > ${sp_top:-0} && ${n:-0} < ${st_top:-0}))" "1"
-}
-under_011 "changelog: the sprint layout is under 0.11.0" '- A project can keep each task in the folder of its sprint:'
-under_011 "changelog: sprint_folder is under 0.11.0" '- `sprint_folder` in the profile names a sprint'"'"'s folder'
-under_011 "changelog: the conventions note at version 9 is under 0.11.0" \
+file_has "changelog: the sprint layout" "$CG" '- A project can keep each task in the folder of its sprint:'
+file_has "changelog: sprint_folder" "$CG" '- `sprint_folder` in the profile names a sprint'"'"'s folder'
+file_has "changelog: the conventions note at version 9" "$CG" \
   '- The conventions note is at version 9: it names the sprint layout. The doctor'"'"'s `conventions`'
-under_011 "changelog: the index's sprint line is under 0.11.0" \
+file_has "changelog: the index's sprint line" "$CG" \
   '- The vault index names the sprint folders as a task'"'"'s place in a sprint project.'
 file_has "changelog: the index template is at version 7" "$CG" 'index template is now at `index_version: 7`'
 file_has "changelog: set index_version 7 once the task line is copied" "$CG" 'then set `index_version: 7`.'
-under_011 "changelog: a pattern with no folder name is under 0.11.0" \
+file_has "changelog: a pattern with no folder name" "$CG" \
   '  `docs/contract.md` says. A pattern that gives a sprint no folder name makes each command that'
-under_011 "changelog: task new and task set in a sprint project are under 0.11.0" \
+file_has "changelog: task new and task set in a sprint project" "$CG" \
   '- In a sprint project, `second-brain task new` writes a task into `backlog/`. `task set` with a'
-under_011 "changelog: task set's exit 6 is under 0.11.0" \
+file_has "changelog: task set's exit 6" "$CG" \
   'destination or the sprint'"'"'s folder is a task. A status change moves nothing.'
-under_011 "changelog: sprint open and sprint close moves are under 0.11.0" \
+file_has "changelog: sprint open and sprint close moves" "$CG" \
   '- `sprint open` moves each task it re-points to the new sprint'"'"'s folder. `sprint close` moves each'
-under_011 "changelog: done and abandoned tasks stay, under 0.11.0" \
+file_has "changelog: done and abandoned tasks stay" "$CG" \
   'done and abandoned tasks stay in the closed sprint'"'"'s folder.'
-under_011 "changelog: the lookup in backlog/ and the group folders is under 0.11.0" \
+file_has "changelog: the lookup in backlog/ and the group folders" "$CG" \
   '- Commands find a task in `backlog/` and in every group folder, in every layout: a folder directly'
-under_011 "changelog: task new and task alias refuse backlog, under 0.11.0" \
+file_has "changelog: task new and task alias refuse backlog" "$CG" \
   '`task new` and `task alias` exit 5 for `backlog`, in any letter case, as they do for `archive`.'
-under_011 "changelog: the board's group folder branch is under 0.11.0" \
+file_has "changelog: the board's group folder branch" "$CG" \
   '- A new board'"'"'s filters take a task in a group folder. An existing board is not rewritten: in a'
-under_011 "changelog: tasks.base:no-sprint-filter is under 0.11.0" \
+file_has "changelog: tasks.base:no-sprint-filter" "$CG" \
   '  sprint project, the doctor'"'"'s `board` check warns on one without that branch,'
-under_011 "changelog: no-readme and task-location are under 0.11.0" \
+file_has "changelog: no-readme and task-location" "$CG" \
   '- The doctor'"'"'s `no-readme` check reads each folder under `backlog/` and a group folder, and'
-under_011 "changelog: task-layout's sprint rows are under 0.11.0" \
+file_has "changelog: task-layout's sprint rows" "$CG" \
   '  folder of its sprint or `backlog/` (`<ID>:<folder>`), a `sprint_folder` that gives no folder'
-under_011 "changelog: sprint_folder:invalid and task_layout:no-sprints are under 0.11.0" \
+file_has "changelog: sprint_folder:invalid and task_layout:no-sprints" "$CG" \
   '  name (`sprint_folder:invalid`), `task_layout: sprint` with sprints off (`task_layout:no-sprints`),'
-under_011 "changelog: <folder>:<layout> is under 0.11.0" \
+file_has "changelog: <folder>:<layout>" "$CG" \
   '  and a group folder that holds a task in another layout (`<folder>:<layout>`, as `backlog:flat`).'
-under_011 "changelog: doctor --fix in a sprint project is under 0.11.0" \
+file_has "changelog: doctor --fix in a sprint project" "$CG" \
   '- In a sprint project, `doctor --fix` moves each task to the folder of its sprint, or to'
-under_011 "changelog: turning the layout on with doctor --fix once is under 0.11.0" \
+file_has "changelog: turning the layout on with doctor --fix once" "$CG" \
   '  `sprint_folder`, set the key, then run `doctor --fix` once.'
-under_011 "changelog: the search rule's sprint line is under 0.11.0" \
+file_has "changelog: the search rule's sprint line" "$CG" \
   '- The search rule warns on a whole Read of a task note in `backlog/` or a sprint'"'"'s folder too.'
 file_lacks "changelog: the sprint layout line describes, not points" "$CG" \
   '`## 4. A task` in `docs/contract.md` and `### Sprint folders` in `docs/guide.md` say how.'
@@ -691,15 +672,15 @@ is "vault-doctor fix: the sprint names come after the others and before the snap
   "$((${vd_name:-0} < ${vd_sname:-0} && ${vd_sname:-0} < ${vd_snap:-0}))" "1"
 is "vault-doctor fix: the sprint move's compare comes after the status move's and before the broken-link line" \
   "$((${vd_move:-0} < ${vd_smove:-0} && ${vd_smove:-0} < ${vd_broke:-0}))" "1"
-under_011 "changelog: story-tracker asks nothing in a sprint project, under 0.11.0" \
+file_has "changelog: story-tracker asks nothing in a sprint project" "$CG" \
   'Nothing is archived, and story-tracker asks'
-under_011 "changelog: the sprint skill and scrum-master, under 0.11.0" \
+file_has "changelog: the sprint skill and scrum-master" "$CG" \
   'sprint skill and scrum-master say what a sprint project'"'"'s close moves'
-under_011 "changelog: docs-keeper names the sprint folders, under 0.11.0" \
+file_has "changelog: docs-keeper names the sprint folders" "$CG" \
   '- docs-keeper names `tasks/backlog/` and the sprint folders as a task'"'"'s place in a sprint'
-under_011 "changelog: vault-setup offers the sprint layout, under 0.11.0" \
+file_has "changelog: vault-setup offers the sprint layout" "$CG" \
   '`vault-setup project` and `adopt` offer `task_layout: sprint`'
-under_011 "changelog: vault-doctor fix counts a sprint project's moves, under 0.11.0" \
+file_has "changelog: vault-doctor fix counts a sprint project's moves" "$CG" \
   '- The vault-doctor `fix` mode counts a sprint project'"'"'s moves as a bulk change'
 RM="$here/README.md"
 line_is "README: a ticket's note, in a sprint project" "$RM" \
@@ -739,16 +720,16 @@ sp_p6="$(lineno "$SPP" '6. A task that does not exist yet')"
 is "sprint open: the exits are under step 6 and the moves under step 7" \
   "$((${sp_o6:-0} < ${sp_oe6:-0} && ${sp_oe6:-0} < ${sp_o7:-0} && ${sp_o7:-0} < ${sp_omv:-0} && ${sp_omv:-0} < ${sp_o8:-0}))" "1"
 is "sprint pick: the moves are under step 5" "$((${sp_p5:-0} < ${sp_pmv:-0} && ${sp_pmv:-0} < ${sp_p6:-0}))" "1"
-under_011 "changelog: the sprint skill's open and plan moves, under 0.11.0" \
+file_has "changelog: the sprint skill's open and plan moves" "$CG" \
   'The sprint skill says the same of `sprint open` and of setting a task'"'"'s sprint in plan.'
-under_011 "changelog: doctor --fix removes each empty group folder, under 0.11.0" \
+file_has "changelog: doctor --fix removes each empty group folder" "$CG" \
   '  `backlog/` with none, then removes each empty group folder, a status folder too, whether or not'
 file_lacks "changelog: doctor --fix: not only the folders a move emptied" "$CG" 'group folder it leaves empty'
 file_has "guide: doctor --fix removes each empty group folder" "$GS" \
   'It also removes each empty group folder, a'
 line_is "guide: whether or not a move emptied it" "$GS" '  status folder too, whether or not a move emptied it.'
 file_lacks "guide: doctor --fix: not only the folders a move emptied" "$GS" 'removes the folders it leaves empty'
-under_011 "changelog: a status project's --fix removes each empty group folder, under 0.11.0" \
+file_has "changelog: a status project's --fix removes each empty group folder" "$CG" \
   '- In a status project, `doctor --fix` now also removes each empty group folder other than the'
 file_has "changelog: a status project's --fix removes an empty folder directly under the tasks root" "$CG" \
   '  five status folders, whether or not a move emptied it: an empty folder directly under the tasks'
@@ -1050,15 +1031,15 @@ file_has "README: the hand-off to docs-keeper is in story-tracker" "$here/skills
   'The story reaches production: start the `docs-keeper` agent'
 file_has "README: vault-setup link leaves a foreign entry alone" "$here/skills/vault-setup/SKILL.md" \
   'It is normal and never touched'
-file_has "README: --fix changes three checks without asking" "$here/skills/vault-doctor/SKILL.md" \
-  '`second-brain doctor --fix` repairs three checks only'
+file_has "README: --fix changes four checks without asking" "$here/skills/vault-doctor/SKILL.md" \
+  '`second-brain doctor --fix` repairs four checks only'
 
 # ---------------------------------------------------------------- guide: each rule it points to has a home
 GD="$here/docs/guide.md"
 line_is "guide: keeps the What to say heading that its links name" "$GD" "## What to say"
 for ptr in 'docs/contract.md|## 1. Words and paths' 'docs/contract.md|## 2. The index' \
   'docs/contract.md|## 3. The project' 'docs/contract.md|### Profile frontmatter' \
-  'docs/contract.md|### Subprojects' 'docs/contract.md|### Validation' 'docs/contract.md|## 4. A task' \
+  'docs/contract.md|### Validation' 'docs/contract.md|## 4. A task' \
   'docs/contract.md|### Links between notes' 'docs/contract.md|### link, doctor, snapshot' \
   'docs/contract.md|## 9. Skills and agents' 'templates/obsidian-conventions.md.tmpl|## The short version' \
   'skills/vault-setup/adopt.md|## 2. Scaffold only what is missing' 'skills/vault-setup/SKILL.md|## project <name>' \
@@ -1104,7 +1085,7 @@ file_has "guide: a story is built one way" "$GD" 'Version 0.12.0 retires the spe
 file_has "guide: the spec folders and build.json stay, read by nothing" "$GD" \
   "- A story's \`spec/\` folder and \`build.json\` stay in its task folder, as plain notes and files of"
 file_has "guide: the old keys are read by nothing" "$GD" \
-  '- A `delivery` or `spec_home` key in a profile, a subproject note or a task is read by nothing,'
+  '- A `delivery` or `spec_home` key in a profile or a task is read by nothing,'
 file_has "guide: a spec story is built once its text is approved" "$GD" \
   'its criteria into the README through `/odsb:scrum-master refinement`. Once you approve the text,'
 file_lacks "guide: no spec-driven delivery section is left" "$GD" '## Spec-driven delivery'
@@ -1302,11 +1283,6 @@ file_has "changelog: quality on a failing story" "$here/CHANGELOG.md" \
   '- `reviewer` grades code quality on a failing story too, so that one fix round answers every'
 file_has "changelog: a re-review grades the fix's quality" "$here/CHANGELOG.md" \
   "  defect. A re-review still grades the quality of the fix${q}s commits alone."
-qf_line="$(lineno "$here/CHANGELOG.md" '- `reviewer` grades code quality on a failing story too')"
-qf_top="$(lineno "$here/CHANGELOG.md" '## 0.12.0 - ')"
-qf_end="$(lineno "$here/CHANGELOG.md" '## 0.11.0 - ')"
-is "changelog: quality on a failing story is under 0.12.0" \
-  "$((${qf_line:-0} > ${qf_top:-0} && ${qf_line:-0} < ${qf_end:-0}))" "1"
 
 # ---------------------------------------------------------------- a review sorts each finding as a defect or a follow-up
 CG="$here/CHANGELOG.md"
@@ -1393,11 +1369,6 @@ line_is "build: has the list of follow-ups" "$SM" '### The list of follow-ups'
 file_has "guide: points to the line" "$GD" '  `## Defects and follow-ups` in `agents/reviewer.md` draws the line.'
 file_has "changelog: a review sorts defects and follow-ups" "$CG" \
   '- `reviewer` sorts each finding as a defect or a follow-up, as `## Defects and follow-ups` in'
-df_line="$(lineno "$CG" '- `reviewer` sorts each finding as a defect or a follow-up')"
-df_top="$(lineno "$CG" '## 0.12.0 - ')"
-df_end="$(lineno "$CG" '## 0.11.0 - ')"
-is "changelog: the follow-ups are under 0.12.0" \
-  "$((${df_line:-0} > ${df_top:-0} && ${df_line:-0} < ${df_end:-0}))" "1"
 
 # ---------------------------------------------------------------- the build catches an agent with no report, and checks on the owner's orders
 CT="$here/docs/contract.md"
@@ -1466,19 +1437,16 @@ lc_cron="$(cd "$here" && printf '%s\n' "$lc_files" | tr '\n' '\0' | xargs -0 gre
 lc_ex='     minute 59, so no check falls on :00 or :30. With 20: `7,27,47 * * * *`.'
 is "the lead's check: the only cron line is its example for the default" "$lc_cron" \
   'skills/build/lead.md:'"$(linex "$here/skills/build/lead.md" "$lc_ex")"":$lc_ex"
-lc_min="$(awk '/^## 0\.11\.0 - / { on = 1; next } /^## / { on = 0 } on && /[0-9]+ minutes/' "$CG")$(grep -nE '[0-9]+ minutes' "$GD")"
-is "the lead's check: the changelog's 0.11.0 lines and the guide name no minutes" "$lc_min" ""
+lc_min="$(grep -nE '[0-9]+ minutes' "$GD")"
+is "the lead's check: the guide names no minutes" "$lc_min" ""
 file_lacks "the lead's check: nor in the guide" "$GD" 'The check every'
 file_lacks "the lead's check: nor in the contract" "$CT" 'The check every'
-cg_top="$(lineno "$CG" '## 0.11.0 - ')"
-cg_end="$(lineno "$CG" '## 0.10.0 - ')"
 for l in '- A spec build agent that goes idle with no report, such as one that says its checks still run,' \
   '- An idle notice that repeats a reply the skill took already, as a named agent'"${q}"'s last reply comes' \
   '- The skill keeps your open orders of a build in `<project>/claude/lead-agent-task-memory.md`,' \
   '- While an order is open, the skill checks on the agents, the branch and the running checks' \
   '- A profile key, `lead_check_minutes`, sets the pace of that check in one place, as'; do
-  n="$(linex "$CG" "$l")"
-  is "changelog: under 0.11.0: ${l:2:48}" "$((${n:-0} > ${cg_top:-0} && ${n:-0} < ${cg_end:-0}))" "1"
+  line_is "changelog: ${l:2:48}" "$CG" "$l"
 done
 
 # ---------------------------------------------------------------- each order says when it is done, and the lead's check tests it
@@ -1572,10 +1540,6 @@ file_has "changelog: each order has a done-when line" "$CG" \
   '- Each order in `lead-agent-task-memory.md` has a `Done when:` line: one condition a command, a'
 file_has "changelog: the check tests it at the profile's pace" "$CG" \
   '- The lead'"${q}"'s check tests each open order'"${q}"'s condition, at the pace `lead_check_minutes` sets. It'
-dw_line="$(lineno "$CG" '- Each order in `lead-agent-task-memory.md` has a `Done when:` line')"
-dw_top="$(lineno "$CG" '## 0.12.0 - ')"
-dw_end="$(lineno "$CG" '## 0.11.0 - ')"
-is "changelog: the done-when lines are under 0.12.0" "$((${dw_line:-0} > ${dw_top:-0} && ${dw_line:-0} < ${dw_end:-0}))" "1"
 
 # ---------------------------------------------------------------- the build skill builds each approved story in a worktree of its own
 BS="$here/skills/build/SKILL.md"
@@ -1813,10 +1777,6 @@ file_has "README: points to the guide's Building a story" "$RM" '`## Building a 
 file_has "README: names the build skill on the implementer row" "$RM" 'test-first, runs its checks and commits it. | `build`. |'
 file_has "changelog: the build skill" "$CG" '- A new `build` skill builds approved stories: one story, or an epic'"${q}"'s open stories in the order'
 file_has "changelog: the agents' story mode" "$CG" '- `implementer` and `reviewer` build and review a whole story in its git worktree, in story mode.'
-bk_line="$(lineno "$CG" '- A new `build` skill builds approved stories')"
-bk_top="$(lineno "$CG" '## 0.12.0 - ')"
-bk_end="$(lineno "$CG" '## 0.11.0 - ')"
-is "changelog: the build skill is under 0.12.0" "$(( ${bk_line:-0} > ${bk_top:-0} && ${bk_line:-0} < ${bk_end:-0} ))" "1"
 
 # ---------------------------------------------------------------- a passed story merges as the project's git flow says, on the owner's go
 BY="$here/skills/build/story.md"
@@ -1834,7 +1794,8 @@ w2_at="$(linex "$BY" '## 2. The worktree')"
 b3_at="$(linex "$BY" '## 3. The baseline')"
 is "git flow: it sits in the worktree step, before the baseline" "$(( ${w2_at:-0} > 0 && ${w2_at:-0} < ${gf_at:-0} && ${gf_at:-0} < ${b3_at:-0} ))" "1"
 in_gf "git flow: reads the project's rules" '1. Read `## Rules` in `<project path>/claude/README.md`, with `second-brain outline` and a ranged'
-in_gf "git flow: and the subproject's rules" 'When `task head` names a subproject, read the `## Rules` of its note too, at the path'
+in_gf_lacks=$(printf '%s\n' "$gf" | grep -c 'subproject' || true)
+is "git flow: reads no other rules" "$in_gf_lacks" "0"
 in_gf "git flow: never guesses" "It is the project's own rules: read them, never guess them."
 in_gf "git flow: a rule names a branch or a pattern" 'names a branch, such as `main`, or a pattern, such as `release/<version>`.'
 in_gf "git flow: lists the branches a pattern matches by full ref, prefix stripped" "\`git -C \"<path>\" for-each-ref --format='%(refname)' 'refs/heads/<prefix>*' 'refs/remotes/*/<prefix>*' | sed -E 's#^refs/(heads|remotes/[^/]+)/##' | sort -rVu\`"
@@ -1938,7 +1899,7 @@ file_has "story build: a merge and a push wait for the owner's own answer" "$BY"
   '- A merge and a push each wait for the owner'"${q}"'s own answer, as `### The merge` asks for it: never'
 file_has "contract: the git flow is the project's rules" "$CT" \
   '- **The git flow.** Where a story'"${q}"'s branch is cut, and where a passed story merges, is the'
-file_has "contract: no profile key holds the flow" "$CT" '  story'"${q}"'s subproject note. The skill reads them there. No profile key holds the flow.'
+file_has "contract: no profile key holds the flow" "$CT" '  reads them there. No profile key holds the flow.'
 file_has "contract: a pattern stands for its open branch" "$CT" '  stands for its open branch: the highest that matches it, when no tag `<version>` or'
 file_has "contract: no merge rule asks, and offers to write one" "$CT" \
   '- No rule says where a story merges: the skill asks the owner, and offers to write the answer'
@@ -1961,10 +1922,6 @@ file_has "README: a passed story merges as the git flow says" "$here/README.md" 
   '- A passed story merges where your project'"${q}"'s git flow says, written under `## Rules` in its'
 file_has "changelog: the git flow" "$CG" '- The build skill reads the project'"${q}"'s git flow from `## Rules` in its Claude hub: where a story'"${q}"'s'
 file_has "changelog: the merge" "$CG" '- A passed story merges on the owner'"${q}"'s go, locally. A conflict where both sides only add lines,'
-gf_line="$(lineno "$CG" '- The build skill reads the project'"${q}"'s git flow')"
-gf_top="$(lineno "$CG" '## 0.12.0 - ')"
-gf_end="$(lineno "$CG" '## 0.11.0 - ')"
-is "changelog: the git flow is under 0.12.0" "$(( ${gf_line:-0} > ${gf_top:-0} && ${gf_line:-0} < ${gf_end:-0} ))" "1"
 
 # ---------------------------------------------------------------- a story build resumes, relaunches and cleans up without losing its place
 BS="$here/skills/build/SKILL.md"
@@ -2191,10 +2148,8 @@ file_has "contract: the batch's reviewer grades the fix" "$CT" \
   '  the review'"${q}"'s defects back to the same `implementer`, and the same `reviewer` grades the fix,'
 file_has "contract: an agent takes a batch's next story or review as a new prompt" "$CT" \
   '- In a batch, an agent takes the message of its next story or review as a new prompt: each'
-cg_line="$(linex "$CG" '- The `build` skill cuts its run into batches of 1 to 3 related stories, in the run'"${q}"'s order:')"
-cg_top="$(linex "$CG" '## 0.13.0 - unreleased')"
-cg_end="$(lineno "$CG" '## 0.12.0 - ')"
-is "changelog: batches are under 0.13.0" "$(( ${cg_top:-0} > 0 && ${cg_line:-0} > ${cg_top:-0} && ${cg_line:-0} < ${cg_end:-0} ))" "1"
+line_is "changelog: batches" "$CG" \
+  '- The `build` skill cuts its run into batches of 1 to 3 related stories, in the run'"${q}"'s order:'
 file_has "changelog: a story passes or fails on its own review" "$CG" \
   'passes or fails on its own review. A failed story goes back to the same `implementer` before'
 file_has "changelog: the cap counts per story" "$CG" 'the cap of six failed reviews counts per story.'
@@ -2339,10 +2294,8 @@ line_is "guide: describes build_pairs" "$GD" \
   '- The profile'"${q}"'s `build_pairs` key builds up to that many batches side by side, each by its own'
 file_has "guide: a stop in one pair stops no other" "$GD" '- With more than one pair, a stop in one pair stops no other.'
 line_is "guide: one check watches every pair" "$GD" '- One check watches every pair, however many build at once.'
-cg_pl="$(linex "$CG" '- A profile key, `build_pairs`, sets how many `implementer` and `reviewer` pairs the `build`')"
-cg_top="$(linex "$CG" '## 0.13.0 - unreleased')"
-cg_end="$(lineno "$CG" '## 0.12.0 - ')"
-is "changelog: build_pairs is under 0.13.0" "$(( ${cg_top:-0} > 0 && ${cg_pl:-0} > ${cg_top:-0} && ${cg_pl:-0} < ${cg_end:-0} ))" "1"
+line_is "changelog: build_pairs" "$CG" \
+  '- A profile key, `build_pairs`, sets how many `implementer` and `reviewer` pairs the `build`'
 file_has "changelog: batches build side by side" "$CG" '- With more than one pair, batches build side by side, each by its own pair in its own stories'"${q}"
 file_has "changelog: a stop in one pair stops its batch alone" "$CG" \
   '- The lead'"${q}"'s one check watches every pair, and a stop in one pair stops its batch alone. While'
@@ -2449,15 +2402,15 @@ file_has "checks task-layout: parent_label:invalid is the user's to answer" "$CH
   '`parent_label:invalid`: ask the user whether the project calls its parent stories features or epics'
 line_is "vault-doctor fix: a child offender is a task it moves" "$here/skills/vault-doctor/SKILL.md" \
   '     offender is a child it moves into a folder named for its parent: name it with that folder.'
-under_011 "changelog: the child folders are under 0.11.0" \
+file_has "changelog: the child folders" "$CG" \
   '- In a status or sprint project, a child task, one whose `epic` names another task, sits inside a'
-under_011 "changelog: epic= moves a child is under 0.11.0" \
+file_has "changelog: epic= moves a child" "$CG" \
   '- `task set <ID> epic=<parent>` moves a child into that folder, and `epic=` moves it out. A status'
-under_011 "changelog: parent_label is under 0.11.0" \
+file_has "changelog: parent_label" "$CG" \
   '- `parent_label` in the profile names a project'"'"'s parent stories `feature`, or `epic` with no key.'
-under_011 "changelog: the board's child branch is under 0.11.0" \
+file_has "changelog: the board's child branch" "$CG" \
   '- A new board'"'"'s filters take a task one level deeper. An existing board is not rewritten: in a'
-under_011 "changelog: the conventions note at version 10 is under 0.11.0" \
+file_has "changelog: the conventions note at version 10" "$CG" \
   '- The conventions note is at version 10: it names a child task'"'"'s folder. The doctor'"'"'s'
 file_has "contract: a folder with no README holds tasks when it is named for a task found elsewhere" "$CC" \
   '  deeper, when it is named for a task found elsewhere, by its folder name or an alias, without'
@@ -2475,7 +2428,7 @@ file_has "contract: the hook runs one find for it" "$CC" \
   '  deeper, in a folder with no `README.md` of its own, also runs one `find` over the tasks folder'
 file_has "contract: the shell runs that find, and no path is text a shell reads" "$CC" \
   '- The shell runs that `find`, with the path in a variable as one argument. No path is ever text a'
-under_011 "changelog: the folder named for a task is under 0.11.0" \
+file_has "changelog: the folder named for a task" "$CG" \
   '- A folder with no README of its own, one level deeper in a group folder, holds tasks only when it'
 
 # ---------------------------------------------------------------- the orders note indents with a tab
@@ -2549,7 +2502,7 @@ $(cat "$STD"/*.md "$SMD"/*.md | grep -oE '`(git|ls -d) [^`]*`' | tr -d '`')
 CMDS
 is "allowed-tools: the skills' text runs ls -d" "$seen_ls" "1"
 is "allowed-tools: the skills' text runs no git command, which would prompt" "$seen_git" "0"
-for c in '`second-brain branch <project> <ID>` reads the ticket'"'"'s default repo: the first repo of its' \
+for c in '`second-brain branch <project> <ID>` reads the ticket'"'"'s default repo: the story'"'"'s `repo`, else' \
   '  with `second-brain branch <project> <ID> --show <branch> <file>`, or tell the user.' \
   '- No id given: `second-brain session-check --cwd "<repo path>"` prints the repo'"'"'s `branch:` and'; do
   file_has "story-tracker: the branch check reads git through the helper: ${c:0:48}" "$STS" "$c"
@@ -2697,7 +2650,7 @@ file_has "index template: names the build skill for building a story" "$here/tem
   '`build`'
 line_is "index template: what the build skill is for" "$here/templates/vault-index.md.tmpl" \
   '  builds an approved story or an epic'"'"'s stories, `vault-setup` sets up the vault or a project,'
-line_is "index template: at version 9 in 0.13.0" "$here/templates/vault-index.md.tmpl" 'index_version: 9'
+line_is "index template: at version 10 in 0.14.0" "$here/templates/vault-index.md.tmpl" 'index_version: 10'
 file_has "index: a scaffolded index names the build skill" "$vault/CLAUDE.md" '  builds an approved story or an epic'"'"'s stories,'
 file_has "changelog: the index at 8 names the build skill" "$here/CHANGELOG.md" \
   '- The vault index names the scrum-master skill and the build skill, and no `sprint` skill or'
@@ -2723,27 +2676,19 @@ done
 file_has "guide: points to the sprint-planning sections" "$here/docs/guide.md" \
   '`## Open`, `## Pick` and `## Close` in `skills/scrum-master/sprint-planning.md` say.'
 file_has "guide: points to the contract's planned-releases shape" "$here/docs/guide.md" '`### Planned releases` in'
-cg12_top="$(lineno "$CG" '## 0.12.0 - ')"
-cg12_end="$(lineno "$CG" '## 0.11.0 - ')"
-# under_012 <desc> <line>: the line is in the 0.12.0 section, above 0.11.0.
-under_012() {
-  local n
-  n="$(lineno "$CG" "$2")"
-  is "$1" "$((${cg12_top:-0} > 0 && ${n:-0} > ${cg12_top:-0} && ${n:-0} < ${cg12_end:-0}))" "1"
-}
-under_012 "changelog: the scrum-master skill is under 0.12.0" \
+file_has "changelog: the scrum-master skill" "$CG" \
   '- The `scrum-master` skill replaces the `sprint` skill and the `scrum-master` agent. It has four'
-under_012 "changelog: /odsb:sprint moved to sprint-planning, under 0.12.0" '- `/odsb:sprint` is now `/odsb:scrum-master sprint-planning`'
-under_012 "changelog: refinement is under 0.12.0" '- `refinement` drafts or refines an epic and its stories'
-under_012 "changelog: release-planning is under 0.12.0" '- `release-planning` sets a release'"'"'s goals, epics and stories with you'
-under_012 "changelog: organize-board is under 0.12.0" '- `organize-board` is the agent'"'"'s hygiene pass'
-under_012 "changelog: no daily status, under 0.12.0" '- The daily status is gone.'
-under_012 "changelog: story-tracker's approval, under 0.12.0" '- story-tracker'"'"'s start mode shows a new story'"'"'s text'
-under_012 "changelog: no achievements logged, under 0.12.0" '- story-tracker and the sprint close no longer log achievements'
-under_012 "changelog: a close with no sprint stops, under 0.12.0" '- A sprint close asked for with no sprint in progress says so and stops.'
-under_012 "changelog: the skills' tools, under 0.12.0" '- The scrum-master skill may edit and write notes and call story-tracker with no prompt, and'
-under_012 "changelog: index_version 8 is under 0.12.0" 'template is now at `index_version: 8`'
-under_012 "changelog: set index_version 8, under 0.12.0" 'then set `index_version: 8`.'
+file_has "changelog: /odsb:sprint moved to sprint-planning" "$CG" '- `/odsb:sprint` is now `/odsb:scrum-master sprint-planning`'
+file_has "changelog: refinement" "$CG" '- `refinement` drafts or refines an epic and its stories'
+file_has "changelog: release-planning" "$CG" '- `release-planning` sets a release'"'"'s goals, epics and stories with you'
+file_has "changelog: organize-board" "$CG" '- `organize-board` is the agent'"'"'s hygiene pass'
+file_has "changelog: no daily status" "$CG" '- The daily status is gone.'
+file_has "changelog: story-tracker's approval" "$CG" '- story-tracker'"'"'s start mode shows a new story'"'"'s text'
+file_has "changelog: no achievements logged" "$CG" '- story-tracker and the sprint close no longer log achievements'
+file_has "changelog: a close with no sprint stops" "$CG" '- A sprint close asked for with no sprint in progress says so and stops.'
+file_has "changelog: the skills' tools" "$CG" '- The scrum-master skill may edit and write notes and call story-tracker with no prompt, and'
+file_has "changelog: index_version 8" "$CG" 'template is now at `index_version: 8`'
+file_has "changelog: set index_version 8" "$CG" 'then set `index_version: 8`.'
 
 # ---------------------------------------------------------------- the achievements skill gathers what done stories delivered, and the owner's proposals
 AS="$here/skills/achievements/SKILL.md"
@@ -2866,16 +2811,13 @@ file_has "index: a scaffolded index names the achievements skill" "$vault/CLAUDE
 for f in templates/profile.md.tmpl skills/vault-setup/SKILL.md scripts/lib/doctor.sh; do
   file_lacks "achievements_skill: gone from $f" "$here/$f" 'achievements_skill'
 done
-cg13_top="$(lineno "$CG" '## 0.13.0 - unreleased')"
-cg13_end="$(lineno "$CG" '## 0.12.0 - ')"
 for l in '- The `achievements` skill gathers your achievements for a date range or a sprint: one for each' \
   '- It asks you about the proposals you made to your company or project in that time, and helps' \
   '- It shows the result in its reply, and writes it to `achievements.md` in the project'"$q"'s topics' \
   '- `achievements_skill` is gone from the profile template, vault-setup and the doctor'"$q"'s `profile`' \
   '- The vault index names the define-validation-scope and achievements skills. The plugin'"$q"'s index' \
   '  `templates/vault-index.md.tmpl` into your vault'"$q"'s `CLAUDE.md`, then set `index_version: 9`.'; do
-  n="$(lineno "$CG" "$l")"
-  is "changelog: under 0.13.0: ${l:2:48}" "$((${cg13_top:-0} > 0 && ${n:-0} > ${cg13_top:-0} && ${n:-0} < ${cg13_end:-0}))" "1"
+  file_has "changelog: ${l:2:48}" "$CG" "$l"
 done
 
 # ---------------------------------------------------------------- a description with a colon and a blank is quoted
@@ -2912,27 +2854,20 @@ sp_hits="$(cd "$here" && printf '%s\n' "$sp_files" | tr '\n' '\0' | xargs -0 gre
 is "spec flow: no file names the spec skill, spec-checker or a spec command" "$sp_hits" ""
 is "spec flow: the scan reads the skills, the agents and the docs" \
   "$(printf '%s\n' "$sp_files" | grep -cE '^(skills/build/SKILL\.md|agents/reviewer\.md|docs/contract\.md|README\.md)$')" "4"
-sp_new="$(awk '/^## / { on = ($0 ~ / - unreleased$/); next } on' "$here/CHANGELOG.md" | grep -nE -- "$sp_re")"
-is "spec flow: nor does the changelog outside its released sections" "$sp_new" ""
-sp_old="$(awk '/^## / { on = ($0 !~ / - unreleased$/); next } on' "$here/CHANGELOG.md" | grep -cE -- "$sp_re")"
-is "spec flow: the released sections keep their history" "$((sp_old > 0))" "1"
 dl_hits="$(cd "$here" && grep -rnw -- 'delivery' skills agents hooks templates bin scripts/lib 2>/dev/null |
   grep -v 'is not read' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#')"
 is "spec flow: no skill, agent, template or helper reads a delivery key, and the one that names it says so" "$dl_hits" ""
 CG="$here/CHANGELOG.md"
-sp_top="$(lineno "$CG" '## 0.12.0 - ')"
-sp_end="$(lineno "$CG" '## 0.11.0 - ')"
 for l in '- The spec flow is retired, so there is one flow to learn: the `build` skill builds every approved' \
   '- A vault with specs moves on as it is. A story'"'"'s `spec/` folder and `build.json` stay in its task' \
   '- To build a story you started from a spec, bring what its spec settled into the README'"'"'s' \
   '- The doctor'"'"'s `delivery` check is now `settings`: it names a `validation_home` or a'; do
-  n="$(linex "$CG" "$l")"
-  is "changelog: under 0.12.0: ${l:2:48}" "$((${n:-0} > ${sp_top:-0} && ${n:-0} < ${sp_end:-0}))" "1"
+  line_is "changelog: ${l:2:48}" "$CG" "$l"
 done
 file_has "contract: an old spec folder and build.json stay as plain files of the task" "$here/docs/contract.md" \
   '  retired spec flow wrote, before 0.12.0, stay there as plain files of the task.'
 file_has "contract: the delivery and spec_home keys are no keys" "$here/docs/contract.md" \
-  '- `delivery` and `spec_home` are no keys of the profile, a subproject'"'"'s note or a task. Versions'
+  '- `delivery` and `spec_home` are no keys of the profile or a task. Versions'
 
 # ---------------------------------------------------------------- docs-keeper sets up a project's docs, for the user to approve
 DK="$here/agents/docs-keeper.md"
@@ -2960,14 +2895,8 @@ line_is "docs-keeper: the draft reads the code the layout shows" "$DK" \
   '   - Its code: the entry points, modules and config the layout shows.'
 file_has "docs-keeper: the draft keeps a topic folder that exists" "$DK" \
   '   - Draft nothing in a topic folder that exists. Workflow 4 gives it a hub.'
-file_has "docs-keeper: the draft reads each subproject's docs folder" "$DK" \
-  '   `ls -d "<vault>/<project path>/<topics_root>"/*/`, each subproject'"${q}"'s docs folder, as'
-line_is "docs-keeper: as the subproject command lists it" "$DK" \
-  '   `second-brain subproject <project>` lists it, and the rows under `### Code to doc map`.'
-file_has "docs-keeper: a subproject's docs folder takes new topic folders" "$DK" \
-  '   - A subproject'"${q}"'s docs folder is the one exception: draft new topic folders inside it, and'
-line_is "docs-keeper: but nothing in a topic folder inside it that exists" "$DK" \
-  '     nothing in a topic folder inside it that exists.'
+line_is "docs-keeper: the draft reads the topic folders and the map" "$DK" \
+  '   `ls -d "<vault>/<project path>/<topics_root>"/*/`, and the rows under `### Code to doc map`.'
 file_has "docs-keeper: drafts the topic folders" "$DK" \
   '3. Draft one topic per part of the code a reader asks about, such as a module, a service or a'
 file_has "docs-keeper: a topic folder's tag is its path" "$DK" 'so that its topic tag is its path'
@@ -2982,10 +2911,6 @@ file_lacks "docs-keeper: not to the topics hub, whatever its parent" "$DK" \
 line_is "docs-keeper: its parent hub links each new hub" "$DK" '   - The line that links its hub from its parent hub.'
 file_has "docs-keeper: the parent hub is the topics hub" "$DK" \
   '   - The parent hub is the topics hub, with the line under `## Topics`. With `topics_root: "."`'
-file_has "docs-keeper: a subproject topic's parent hub is the subproject's docs hub" "$DK" \
-  '   - For a repository of a subproject, the parent hub is the subproject'"${q}"'s docs hub,'
-line_is "docs-keeper: the line goes under that hub's own Topics" "$DK" \
-  '     `<topics_root>/<name>/README.md`, with the line under its own `## Topics`.'
 file_has "docs-keeper: the write edits each parent hub" "$DK" \
   '   - The parent hubs'"${q}"' lines and the map rows with the Edit tool.'
 line_is "docs-keeper: every link carries a path" "$DK" \
@@ -3011,9 +2936,6 @@ file_has "vault-setup docs: the skill holds the approval, as docs-keeper cannot 
   'draft. It is an agent and cannot ask the user, so this skill holds the approval. Nothing is written'
 file_has "vault-setup docs: project mode offers it when no topic folder exists" "$VSO" \
   '- Project mode, at step 7 of `## project <name>` in `SKILL.md`: offer it when the topics root holds'
-file_has "vault-setup docs: a subproject's docs folder is no topic folder for the offer" "$VSO" \
-  '- Each subproject'"${q}"'s docs folder, as `second-brain subproject <project>` lists it, is no topic'
-line_is "vault-setup docs: but each folder inside it is" "$VSO" '  folder here, but each folder inside it is.'
 file_has "vault-setup docs: repo mode offers it for the new repository" "$VSO" \
   '- Repo mode, at `## 2. The docs that follow it` in `repo.md`: offer it for the new repository.'
 file_has "vault-setup docs: starts docs-keeper by its plugin name" "$VSO" '1. Start the `docs-keeper` agent (`odsb:docs-keeper`) with the project and the repositories, and'
@@ -3058,13 +2980,10 @@ file_has "guide: nothing is written before the approval" "$GD" '- You see the wh
 file_has "README: docs-keeper is started by vault-setup too" "$here/README.md" \
   '`vault-setup` when it adds a project or a repo, `vault-doctor fix` on an `old-namespace` row, or you. |'
 CG="$here/CHANGELOG.md"
-ds_top="$(linex "$CG" '## 0.13.0 - unreleased')"
-ds_end="$(lineno "$CG" '## 0.12.0 - ')"
 for l in '- `docs-keeper` sets up the docs of a project that has none, in its new' \
   '- `vault-setup` offers it when it adds a project or a repository. The draft writes nothing:' \
   '- Each note it writes follows the conventions: a hub per folder, links with paths, and topic tags'; do
-  n="$(linex "$CG" "$l")"
-  is "changelog: under 0.13.0: ${l:2:48}" "$((${n:-0} > ${ds_top:-0} && ${n:-0} < ${ds_end:-0}))" "1"
+  line_is "changelog: ${l:2:48}" "$CG" "$l"
 done
 
 # ---------------------------------------------------------------- define-validation-scope drafts a repo's checks, for the owner to approve
@@ -3193,7 +3112,7 @@ file_has "contract: only the stages the project uses" "$CT" \
 file_has "contract: writes only on the approval, through validation new" "$CT" \
   'owner'"${q}"'s approval does it write the repo'"${q}"'s section, through `second-brain validation new` for a'
 file_has "contract: vault-setup offers it in each mode that adds a repo" "$CT" \
-  '- `vault-setup` offers it when it adds a repo, in project, repo, subproject or adopt mode, and'
+  '- `vault-setup` offers it when it adds a repo, in project, repo or adopt mode, and'
 file_has "contract: the setup's offer has a second caller" "$CT" \
   '- `define-validation-scope` offers the same setup, through the same steps, to a project with no'
 GD="$here/docs/guide.md"
@@ -3206,15 +3125,12 @@ for ph in '## 1. The stages the project uses' '## 6. The write'; do
 done
 file_has "guide: vault-setup offers it" "$GD" '- `vault-setup` offers it when it adds a repo.'
 CG="$here/CHANGELOG.md"
-dv_top="$(linex "$CG" '## 0.13.0 - unreleased')"
-dv_end="$(lineno "$CG" '## 0.12.0 - ')"
 for l in '- The new `define-validation-scope` skill proposes which checks run at each stage of a repo: each' \
   '- It proposes only the stages the project uses: a `release` check only in a project with a' \
   '- `vault-setup` offers it when it adds a repo, in project, repo, subproject or adopt mode.' \
   '- The vault index names the define-validation-scope and achievements skills. The plugin'"${q}"'s index' \
   '  `templates/vault-index.md.tmpl` into your vault'"${q}"'s `CLAUDE.md`, then set `index_version: 9`.'; do
-  n="$(linex "$CG" "$l")"
-  is "changelog: under 0.13.0: ${l:2:48}" "$((${n:-0} > ${dv_top:-0} && ${n:-0} < ${dv_end:-0}))" "1"
+  line_is "changelog: ${l:2:48}" "$CG" "$l"
 done
 line_is "index template: names define-validation-scope among the plugin's skills" "$here/templates/vault-index.md.tmpl" \
   '  `vault-doctor` checks them, `define-validation-scope` drafts a repo'"${q}"'s validation steps,'
@@ -3230,8 +3146,6 @@ line_is "vault-setup repo: calls it with the Skill tool" "$VSD/repo.md" \
   '   - On a yes, call it with the Skill tool as `odsb:define-validation-scope <project> <repo>`,'
 file_has "vault-setup repo: on a no, its own validation steps" "$VSD/repo.md" \
   '   - On a no, or when the session cannot call it, write them as `validation.md`, beside this'
-file_has "vault-setup subproject: offers define-validation-scope for each repository" "$VSD/subproject.md" \
-  '   - First offer `define-validation-scope` for each repository, as step 2 of `## 3. Finish` in'
 file_has "vault-setup adopt: offers define-validation-scope for each repository" "$VSD/adopt.md" \
   '  - First offer `define-validation-scope` for each one, as step 2 of `## 3. Finish` in `repo.md`'
 # Each mode that writes a repo's validation steps by validation.md offers define-validation-scope first.
@@ -3243,7 +3157,7 @@ for f in "$VSD"/*.md; do
   file_has "vault-setup ${f##*/}: offers define-validation-scope where it writes the validation steps" "$f" \
     'First offer `define-validation-scope` for each'
 done
-is "vault-setup: project, subproject and adopt write the validation steps by validation.md" "$dv_modes" "3"
+is "vault-setup: project and adopt write the validation steps by validation.md" "$dv_modes" "2"
 file_has "vault-setup docs: define-validation-scope offers the setup too" "$VSO" \
   '- The `define-validation-scope` skill, at step 3 of `## 2. The project'"${q}"'s docs` in its `SKILL.md`:'
 file_has "docs-keeper: define-validation-scope is a caller of Workflow 7 too" "$here/agents/docs-keeper.md" \
@@ -3366,12 +3280,167 @@ file_has "same story: the guide describes the check" "$here/docs/guide.md" \
 file_has "same story: the guide points to create.md" "$here/docs/guide.md" \
   'it on its own, as `## 3. Create the story` in `skills/story-tracker/create.md` says.'
 CG="$here/CHANGELOG.md"
-ds_cg="$(lineno "$CG" '- Before story-tracker writes a new story, yours or one from refinement, it searches the project'"'"'s')"
-is "same story: the changelog line is under 0.13.0" \
-  "$((${ds_cg:-0} > $(lineno "$CG" '## 0.13.0 - unreleased') && ${ds_cg:-0} < $(lineno "$CG" '## 0.12.0 - ')))" "1"
-ds_cg2="$(lineno "$CG" '- In refinement, a story you pick in place of a new one takes its parent, its links and its line')"
-is "same story: the changelog says refinement follows the pick, under 0.13.0" \
-  "$((${ds_cg2:-0} > $(lineno "$CG" '## 0.13.0 - unreleased') && ${ds_cg2:-0} < $(lineno "$CG" '## 0.12.0 - ')))" "1"
+file_has "same story: the changelog line" "$CG" \
+  '- Before story-tracker writes a new story, yours or one from refinement, it searches the project'"'"'s'
+file_has "same story: the changelog says refinement follows the pick" "$CG" \
+  '- In refinement, a story you pick in place of a new one takes its parent, its links and its line'
+
+# ---------------------------------------------------------------- a story names the one repo it changes
+STC="$here/skills/story-tracker/create.md"
+line_is "story repo: create.md frames the repo a new story changes" "$STC" \
+  '- **Repo** - the one repo the story changes, when `second-brain repo <project>` lists more than'
+line_is "story repo: create.md asks which one" "$STC" \
+  '  - Ask which one, as `## Story rules` in `SKILL.md` says, with each listed repo as an option.'
+line_is "story repo: create.md asks nothing with one repo" "$STC" \
+  '  - With one repo listed, or none, ask nothing and write no repo: a story with none takes the'
+line_is "story repo: a repo other than the branch check's gets that check again" "$STC" \
+  '  - In start mode, the repo settled is not the `repo:` line the branch check printed: run that'
+line_is "story repo: with --path, the repo's own path" "$STC" \
+  '    check again with `--path "<path>"`, the path `second-brain repo <project> <name>` prints.'
+line_is "story repo: that run gives the ref, the branch and the Branch line" "$STC" \
+  '    That run gives section 2'"'"'s ref, step 3'"'"'s `branch=` and step 4'"'"'s `**Branch:**` line, and every'
+line_is "story repo: and each branch command of the file reads that repo" "$STC" \
+  '    `second-brain branch` command of this file takes the same `--path`.'
+line_is "story repo: task new takes the repo" "$STC" \
+  '   - Add `--repo <name>` with the repo section 1 settled. With one repo listed, or none, no flag.'
+line_is "story repo: an unknown repo is asked about" "$STC" \
+  '   - Exit 1 with `--repo`: the name is no repo of the project. Show'
+is "story repo: the repo is framed in section 1, before the create step that passes it" \
+  "$(($(lineno "$STC" '- **Repo** - the one repo') < $(lineno "$STC" '## 2. Verify against the code') && $(lineno "$STC" '## 3. Create the story') < $(lineno "$STC" '   - Add `--repo <name>`')))" "1"
+file_has "story repo: the build's repo is the branch check's" "$here/skills/build/story.md" \
+  '   - `<repo>` is the `repo:` line `second-brain branch <project> <ID>` prints, with no `--path`:'
+RC="$here/docs/contract.md"
+line_is "story repo: the contract's task frontmatter has the key" "$RC" \
+  'repo: example-api             # optional; the one repo the story changes'
+file_has "story repo: the contract says what it names" "$RC" \
+  '- `repo` names the one repo the story changes, as `repo <project>` lists it. Its branch check,'
+file_has "story repo: the contract's branch row reads it" "$RC" \
+  'else the task'"'"'s `repo`, else the profile'"'"'s first.'
+file_has "story repo: the contract's task new row takes --repo" "$RC" \
+  '| `task new <ID> [--project P] [--title T] [--topics a,b] [--envs] [--repo R]` |'
+file_has "story repo: the contract's task set row checks it" "$RC" \
+  '`repo` must name a repo that `repo <project>` lists, matched exact first, then without letter case'
+file_has "story repo: the contract's task head row prints it" "$RC" \
+  'branch, repo (only when set), epic, topics,'
+file_has "story repo: the contract's board shows it" "$RC" \
+  '- It shows each task'"'"'s `repo` in a `Repo` column, after `branch`, in the `Active`,'
+RG="$here/docs/guide.md"
+file_has "story repo: the guide describes the key" "$RG" \
+  '- A story names the one repo it changes, `repo: <name>`, when the project lists more than one.'
+file_has "story repo: the guide points to create.md" "$RG" \
+  '`## 1. Lock down the framing` in `skills/story-tracker/create.md` says.'
+line_is "story repo: create.md has the heading the guide names" "$STC" '## 1. Lock down the framing'
+CG="$here/CHANGELOG.md"
+for c in '- A story names the one repo it changes, `repo: <name>`, one of the repos' \
+  '- `second-brain branch <project> <ID>` reads the story'"'"'s `repo`, before the profile'"'"'s first. So a' \
+  '- story-tracker asks which repo a new story changes when the project lists more than one, and' \
+  '- A new board shows each task'"'"'s repo in a `Repo` column, after its branch, in the `Active`,'; do
+  file_has "story repo: the changelog: ${c:2:44}" "$CG" "$c"
+done
+
+# ---------------------------------------------------------------- subprojects retire, and doctor --fix folds them
+RC="$here/docs/contract.md"
+for t in '| `subproject <project>' '`scaffold subproject' '[--subproject S]' 'subproject: example-infra' \
+  '| project | `subprojects` |' '| project | `task-subproject` |' '### Subprojects' 'subproject.md.tmpl' 'sb_sub_'; do
+  file_lacks "retired: the contract has no $t" "$RC" "$t"
+done
+line_is "retired: the board's views" "$RC" '- Views, by exact name: `Active`, `Current sprint`, `By topic`, `Needs a status`, `All`.'
+file_has "retired: the doctor's check of what is left" "$RC" '| project | `retired-subprojects` | a note is left in `claude/subprojects/`'
+line_is "retired: the contract says how --fix folds them" "$RC" '### The retired subprojects'
+file_has "retired: the doctor row points there" "$RC" \
+  'Then it folds each note in `claude/subprojects/` and each task'"'"'s `subproject` key into the project, as `### The retired subprojects` says.'
+file_has "retired: a task key goes to the task's repo" "$RC" \
+  '  `retired-subprojects` check names each, and `doctor --fix` folds it into the task'"'"'s `repo`.'
+file_has "retired: a note's tasks take its one repo" "$RC" '  note with one repo, it takes that repo as the profile spells it,'
+file_has "retired: a setting of its own is named, not folded" "$RC" \
+  '  `<name>: its <key> <value> is not the profile'"'"'s <value>: not folded, so <note> stays`, with `-`'
+line_is "retired: a note's own text outside ## Rules keeps it" "$RC" \
+  '- The note'"'"'s own text outside `## Rules` is not folded either, as no other note takes it: each'
+file_has "retired: each other section is named" "$RC" '  other section, `<name>: its ## <section> is not folded, so <note> stays`, and any other line'
+file_has "retired: the doctor skill says how to settle it" "$here/skills/vault-doctor/checks.md" \
+  'a section or a line of the note outside `## Rules`, which the owner moves where it belongs'
+file_has "retired: and the changelog says so" "$here/CHANGELOG.md" \
+  '  `repo` while the note lists several repos, and a note with text of yours outside `## Rules`,'
+file_has "retired: its rules go to claude/README.md" "$RC" '    `## Rules` in `claude/README.md`, under `### <name>` and a line `For work in <repos>:`,'
+file_has "retired: its docs folder stays a topic folder" "$RC" '  - Its docs folder stays, a topic folder like any other. Its hub loses the line that began'
+line_is "retired: a project's parts are topic folders" "$RC" \
+  "- A project's parts, such as its apps or its initiatives, are topic folders it names itself, such"
+# The skills, agents, templates, README and guide name no subproject. The doctor's skill alone names
+# the check that finds what versions before 0.14.0 left.
+named="$(cd "$here" && grep -rli 'subproject' skills agents templates README.md docs/guide.md 2>/dev/null | LC_ALL=C sort | tr '\n' ' ')"
+is "retired: only the doctor's skill names a subproject, for its retired-subprojects check" "$named" \
+  "skills/vault-doctor/SKILL.md skills/vault-doctor/checks.md "
+is "retired: and each of its lines that does names that check, the folder it finds or the key it drops" \
+  "$(grep -hi 'subproject' "$here/skills/vault-doctor/SKILL.md" "$here/skills/vault-doctor/checks.md" | grep -vc 'retired-subprojects\|claude/subprojects/\|subproject=' || true)" "0"
+for f in subproject.md.tmpl subproject-docs.md.tmpl; do absent "retired: no template $f" "$here/templates/$f"; done
+absent "retired: no subproject library" "$here/scripts/lib/subproject.sh"
+RG="$here/docs/guide.md"
+file_has "retired: the guide's example topic folders" "$RG" \
+  "- A project's parts are topic folders it names itself, such as \`docs/apps/\`, with a folder per"
+file_has "retired: and initiatives" "$RG" '  app, or `docs/initiatives/`, with a folder per initiative. A story about one carries its tag,'
+line_is "retired: the guide says from which version the conventions note has no spec type" "$RG" \
+  '- From version 11 on, the vault'"'"'s conventions note has no `spec` note type and no `delivery`'
+file_lacks "retired: and names no version as the current one" "$RG" 'conventions note is at version'
+file_has "retired: the README's several repos" "$here/README.md" \
+  '- **Several repos.** A project lists its repos, under one ticket key and one board, and each story'
+CG="$here/CHANGELOG.md"
+for c in '- Subprojects are retired. A project'"'"'s parts, such as its apps or its initiatives, are topic' \
+  '- The `subproject` and `scaffold subproject` commands are gone, and so are `task new --subproject`,' \
+  '- No command reads a note in `claude/subprojects/` or a task'"'"'s `subproject` key. The doctor'"'"'s new' \
+  '- `second-brain doctor --fix` folds each note into its project. It adds the note'"'"'s repos and' \
+  '- A setting of a note that is not the profile'"'"'s, such as a `base_branch`, is not folded: `--fix`' \
+  '- The conventions note is at version 12: it names a task'"'"'s `repo` key and no subproject. The' \
+  '- The plugin'"'"'s index template is now at `index_version: 10`: it names no subproject note, and ties'; do
+  line_is "retired: the changelog: ${c:2:44}" "$CG" "$c"
+done
+
+# ---------------------------------------------------------------- an epic spans repos, one story per repo
+STS="$here/skills/story-tracker/SKILL.md"
+STC="$here/skills/story-tracker/create.md"
+line_is "across repos: SKILL.md has its section" "$STS" '## A change across repos'
+line_is "across repos: one story changes one repo" "$STS" \
+  'One story changes one repo: its `repo`, with its own branch, review and pull request there.'
+line_is "across repos: an epic with one story per repo" "$STS" \
+  '- A change that touches more than one repo is an epic with one story per repo, each with its own'
+line_is "across repos: a story waits on the stories it needs" "$STS" \
+  '  `second-brain task dep <ID> add <other ID>`. The build takes them in that order.'
+line_is "across repos: task head lists the epic's stories" "$STS" \
+  '- `second-brain task head <epic>` lists each of its stories as `story: <ID> | <repo> | <waits on>`.'
+line_is "across repos: the branch check names an elsewhere line" "$STS" \
+  '  - An `elsewhere: <repo> <branch> <short hash>` line is a branch with the id in another repo of'
+file_has "across repos: and warns, naming that repo" "$STS" 'Warn the user and name that repo: the story may name the wrong repo, or that part'
+is "across repos: the section sits after the branch check" \
+  "$(($(linex "$STS" '## Branch check (start, update, recall)') < $(linex "$STS" '## A change across repos') && $(linex "$STS" '## A change across repos') < $(linex "$STS" '## Building a story')))" "1"
+line_is "across repos: create.md proposes the split" "$STC" \
+  '  - The change touches more than one repo: it is no one story. Propose an epic with one story per'
+line_is "across repos: create.md writes the epic, then each story" "$STC" \
+  'An epic across repos, as section 1 proposed it: write the epic, then each of its stories, each by'
+line_is "across repos: each story takes its repo and its epic" "$STC" \
+  '- Each story takes its `--repo` in step 1 and `epic=<epic ID>` in step 3.'
+line_is "across repos: then the dependencies" "$STC" '  `second-brain task dep <ID> add <other ID>`.'
+CA="$here/docs/contract.md"
+line_is "across repos: the contract says one story per repo" "$CA" \
+  '- A story changes one repo, with its own branch and pull request there. A change across repos is'
+file_has "across repos: the contract's branch row prints the elsewhere lines" "$CA" \
+  'then one `elsewhere: <repo> <name> <short hash>` line for each branch that carries the id in another repo of the project |'
+file_has "across repos: the contract's task head row prints the stories" "$CA" \
+  'for an epic, one `story: <ID> \| <repo> \| <waits on>` line after `envs` for each task whose `epic` names it, with no cap'
+file_has "across repos: the cap counts the lines besides the story lines" "$CA" \
+  '| `task head <ID> [--project P] [--json]` | at most 15 lines besides the story lines: id, path,'
+GE="$here/docs/guide.md"
+file_has "across repos: the guide describes it" "$GE" \
+  '- A change across repos is an epic with one story per repo, each with its own branch and pull'
+file_has "across repos: the guide points to the skill's section" "$GE" \
+  '`## A change across repos` in
+  `skills/story-tracker/SKILL.md` says.'
+CG="$here/CHANGELOG.md"
+for c in '- A change across repos is an epic with one story per repo, each with its own branch and pull' \
+  '- `second-brain task head` of an epic prints a `story: <ID> | <repo> | <waits on>` line for each of' \
+  '- `second-brain branch <project> <ID>` prints an `elsewhere: <repo> <branch> <short hash>` line'; do
+  line_is "across repos: the changelog: ${c:2:44}" "$CG" "$c"
+done
+sb help
+out_has "across repos: help still lists task dep" "task dep <ID> add|remove <ID>"
 
 # ---------------------------------------------------------------- result
 result

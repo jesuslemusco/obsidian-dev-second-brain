@@ -408,6 +408,99 @@ is "task dep: CRLF kept" "$(grep -c "$CR\$" "$T6")" "$(grep -c '' "$T6")"
 line_is "task dep: CRLF line written" "$T6" "  - \"[[$P/tasks/EX-2/README|EX-2]]\"$CR"
 sb task dep EX-6 remove EX-2
 
+# ---------------------------------------------------------------- a story's repo
+# A story names the one repo it changes, one that second-brain repo lists: a project of its own,
+# with two repos, so the Example tasks stay as the fixtures have them. A note left in
+# claude/subprojects/, which versions before 0.14.0 wrote, lends it no repo.
+RP="work/repos"
+sb scaffold project Repos --path "$RP" --keys RP
+edit "$vault/$RP/claude/profile.md" 's/^repos: \[\]$/repos: [rp-api, Rp-Web]/'
+mkdir -p "$vault/$RP/claude/subprojects"
+printf '%s\n' '---' 'type: subproject' 'repos: [rp-tools]' '---' >"$vault/$RP/claude/subprojects/tools.md"
+sb repo Repos
+is "repo: the project lists the profile's repos alone" "$(printf '%s\n' "$OUT" | cut -f1 | tr '\n' ' ')" "rp-api Rp-Web "
+sb task new RP-1 --project Repos --title "Web work" --repo rp-web
+rc_is "task new --repo: exit 0" 0
+RT1="$vault/$RP/tasks/RP-1/README.md"
+line_is "task new --repo: the key holds the repo as the profile lists it" "$RT1" "repo: Rp-Web"
+is "task new --repo: the key sits after branch" "$(($(lineno "$RT1" 'repo:') - $(lineno "$RT1" 'branch:')))" "1"
+sb task new RP-2 --project Repos --title "Lost work" --repo nope
+rc_is "task new --repo: a repo the project does not list gives exit 1" 1
+err_has "task new --repo: names it" "no repo nope in Repos"
+err_has "task new --repo: and says how to list them" "second-brain repo Repos"
+absent "task new --repo: and writes no folder" "$vault/$RP/tasks/RP-2"
+sb task new RP-2 --project Repos --title "Any work"
+file_lacks "task new: with no --repo, no repo key" "$vault/$RP/tasks/RP-2/README.md" "repo:"
+sb task new RP-3 --project Repos --repo
+rc_is "task new --repo: with no value gives exit 5" 5
+sb task head RP-1
+out_has "task head: the story's repo, after its branch" "branch: none yet
+repo: Rp-Web
+epic: -"
+if [ "$(lines "$OUT")" -le 15 ]; then pass "task head: with a repo, at most 15 lines"; else fail "task head: with a repo, at most 15 lines" "$OUT"; fi
+text="$OUT"
+sb task head RP-1 --json
+out_has "task head --json: the repo key, after branch" "\"branch\": \"none yet\",${NL}  \"repo\": \"Rp-Web\","
+json_is "task head --json: with a repo, the same fields as the text" "$HEAD_PY" "$text"
+sb task head RP-2
+out_lacks "task head: no repo line on a story with none" "repo:"
+sb task head RP-2 --json
+out_lacks "task head --json: no repo key on a story with none" '"repo"'
+sb task set RP-2 repo=RP-API
+rc_is "task set repo: exit 0" 0
+out_is "task set repo: written as the profile lists it" "repo: rp-api"
+line_is "task set repo: in the note" "$vault/$RP/tasks/RP-2/README.md" "repo: rp-api"
+sb task set RP-2 repo=rp-tools
+rc_is "task set repo: a repo only a note lists is none of the project's, exit 1" 1
+sb task set RP-2 repo=nope next="Never written"
+rc_is "task set repo: a repo the project does not list gives exit 1" 1
+err_has "task set repo: says how to list them" "second-brain repo Repos"
+line_is "task set repo: the old value stays" "$vault/$RP/tasks/RP-2/README.md" "repo: rp-api"
+file_lacks "task set repo: and no other key is written" "$vault/$RP/tasks/RP-2/README.md" "Never written"
+sb task set RP-2 repo=
+out_is "task set repo: an empty value removes the key" "repo: (removed)"
+file_lacks "task set repo: and it is gone from the note" "$vault/$RP/tasks/RP-2/README.md" "repo:"
+sb help
+out_has "help: task new takes --repo" "task new <ID> [--project P] [--title T] [--topics a,b] [--envs] [--repo R]"
+
+# ---------------------------------------------------------------- an epic across repos
+# A change across repos is an epic with one story per repo, each waiting on the stories it needs.
+sb task new RP-10 --project Repos --title "Across the repos"
+sb task new RP-11 --project Repos --title "The API part" --repo rp-api
+sb task new RP-12 --project Repos --title "The web part" --repo rp-web
+sb task new RP-13 --project Repos --title "No repo named"
+sb task set RP-11 epic=RP-10
+sb task set RP-12 epic=RP-10
+sb task set RP-13 epic=rp-10
+sb task dep RP-12 add RP-11
+sb task dep RP-13 add RP-11
+sb task dep RP-13 add RP-12
+sb task head RP-10
+rc_is "task head: an epic, exit 0" 0
+out_has "task head: each of its stories, with its repo and what it waits on, after envs" "envs: -
+story: RP-11 | rp-api | -
+story: RP-12 | Rp-Web | RP-11:planned
+story: RP-13 | - | RP-11:planned,RP-12:planned
+summary: "
+text="$OUT"
+sb task head RP-10 --json
+out_has "task head --json: the stories are an array, after envs" \
+  "\"envs\": [],${NL}  \"stories\": [\"RP-11 | rp-api | -\", \"RP-12 | Rp-Web | RP-11:planned\", \"RP-13 | - | RP-11:planned,RP-12:planned\"],"
+json_is "task head --json: an epic, the same fields as the text" "$HEAD_PY" "$text"
+sb task head RP-11
+out_lacks "task head: a story with no stories of its own has no story line" "story:"
+sb task head RP-11 --json
+out_lacks "task head --json: and no stories key" '"stories"'
+sb task set RP-12 status=done
+sb task head RP-10
+out_has "task head: a story's status follows what it waits on" "story: RP-13 | - | RP-11:planned,RP-12:done"
+sb task new RP-14 --project Repos --title "A fourth part" --repo rp-api
+sb task set RP-14 epic=RP-10
+sb task head RP-10
+is "task head: an epic of four stories prints a line for each, with no cap" "$(printf '%s\n' "$OUT" | grep -c '^story: ')" "4"
+is "task head: and at most 15 lines besides its story lines" \
+  "$(($(printf '%s\n' "$OUT" | grep -vc '^story: ') <= 15 && $(lines "$OUT") > 15))" "1"
+
 # ---------------------------------------------------------------- task new: the status layout
 # With task_layout: status, in any letter case, a new task starts in planned/, whether or not the
 # project runs sprints, and its up link leads to the tasks hub as in a flat project.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.14.0 - unreleased
+## 0.14.0 - 2026-12-17
 
 - A story names the one repo it changes, `repo: <name>`, one of the repos
   `second-brain repo <project>` lists. `second-brain task new --repo <name>` and

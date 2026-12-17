@@ -2476,17 +2476,17 @@ chk "fold: what is left to settle" retired-subprojects Example \
   "warn | 5 | claude/subprojects/infra.md, claude/subprojects/ops.md, claude/subprojects/web.md, EX-2:web, EX-3:ghost"
 sb repo Example
 is "fold: the profile lists each note's repos, after its own" "$(printf '%s\n' "$OUT" | cut -f1 | tr '\n' ' ')" "example-api example-infra web-a web-b "
-is "fold: the note's location is the profile's" "$(printf '%s\n' "$OUT" | grep '^example-infra' | cut -f2)" "$tmp/code/example-infra"
+is "fold: the note's location is the profile's" "$(printf '%s\n' "$OUT" | grep '^example-infra' | cut -f2)" "$(sb_path_out "$tmp/code/example-infra")"
 CHUB="$vault/$P/claude/README.md"
 is "fold: a note it cannot fold keeps its text, and its rules stay in it" \
-  "$(grep -c '^Not a rule\.$\|^- Never apply a plan to prod\.$' "$SUBS/infra.md")/$(grep -c '^### ' "$CHUB")" "2/0"
+  "$(grep -c -e '^Not a rule\.$' -e '^- Never apply a plan to prod\.$' "$SUBS/infra.md")/$(grep -c '^### ' "$CHUB")" "2/0"
 is "fold: and its docs hub keeps its line on it" "$(grep -c 'subprojects/infra' "$vault/$P/docs/infra/README.md")" "1"
 is "fold: each note it could not fold stays" "$(ls "$SUBS" | tr '\n' ' ')" "infra.md ops.md web.md "
 is "fold: a task of a note with one repo takes it, and loses the key" \
   "$(grep -c '^subproject:' "$T/EX-1/README.md")/$(sed -n 's/^repo: //p' "$T/EX-1/README.md")" "0/example-infra"
 is "fold: a task with a repo keeps it, and loses the key" \
   "$(grep -c '^subproject:' "$T/EX-5/README.md")/$(sed -n 's/^repo: //p' "$T/EX-5/README.md")" "0/web-b"
-is "fold: a task it cannot fold keeps its key and gets no repo" "$(grep -c '^subproject: web$\|^repo:' "$T/EX-2/README.md")" "1"
+is "fold: a task it cannot fold keeps its key and gets no repo" "$(grep -c -e '^subproject: web$' -e '^repo:' "$T/EX-2/README.md")" "1"
 doc Example --fix
 is "fold: --fix again changes nothing" "$(printf '%s\n' "$OUT" | grep '^fixed: ')" "fixed: nothing"
 sb task set EX-2 repo=web-a subproject=
@@ -2507,7 +2507,7 @@ fixed: $P/claude/subprojects/web.md -> removed (Example)
 fixed: $P/claude/subprojects -> removed (Example)"
 is "fold: and names nothing on stderr" "$ERR" ""
 is "fold: the intro lines of each template count as nothing else, and stay behind" \
-  "$(grep -c 'Read these settings\|Its docs live in\|the profile.s values\|The settings note of\|lists the subproject' "$CHUB")" "0"
+  "$(grep -c -e 'Read these settings' -e 'Its docs live in' -e 'the profile.s values' -e 'The settings note of' -e 'lists the subproject' "$CHUB")" "0"
 is "fold: each note's rules, under its name and its repos, in a ## Rules at the end of a README with none" \
   "$(awk '/^## Rules$/ { on = 1; next } /^## / { on = 0 } on && NF' "$CHUB")" \
   "### infra
@@ -2518,7 +2518,7 @@ For work in web-a, web-b:
 - Ship web-a first."
 is "fold: that ## Rules is the README's last section, and its one" "$(grep '^## ' "$CHUB" | tail -1)/$(grep -c '^## Rules$' "$CHUB")" "## Rules/1"
 is "fold: no placeholder and no other line of the note comes along" \
-  "$(grep -c 'in this subproject, one per bullet\|Not a rule\|Ops owns' "$CHUB")" "0"
+  "$(grep -c -e 'in this subproject, one per bullet' -e 'Not a rule' -e 'Ops owns' "$CHUB")" "0"
 is "fold: the docs folder stays, without its line on the note" \
   "$(grep -c 'subprojects/infra' "$vault/$P/docs/infra/README.md")/$(grep -c '^Each folder under this one' "$vault/$P/docs/infra/README.md")" "0/1"
 is "fold: a docs hub line of the owner's own stays" "$(grep -c 'the web note' "$vault/$P/docs/web/README.md")" "1"
